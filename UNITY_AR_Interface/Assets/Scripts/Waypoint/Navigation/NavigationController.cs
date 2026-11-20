@@ -192,6 +192,7 @@ namespace Waypoint.Navigation
             string id = o.LocationId;
             if (Graph == null || !Graph.HasNode(id))
             {
+                if (State == NavState.Approaching) approachFixDone = true;
                 Message = $"Recognised {id}, but it is not on the route map";
                 return;
             }
@@ -214,7 +215,11 @@ namespace Waypoint.Navigation
                     }
                     else if (id == leg.From)
                     {
+                        // The camera says we have not left the start yet: count distance from here again
+                        // and drop back from "approaching" to "navigating".
                         fixPos = Flat(arCamera.transform.position);
+                        State = NavState.Navigating;
+                        approachFixDone = false;
                         Message = $"Still at {Graph.Label(id)}";
                         StartCoroutine(CalibrateHeading());
                         Emit($"refix {id}");
@@ -228,6 +233,8 @@ namespace Waypoint.Navigation
                     else
                     {
                         // Far from where AR says we are: more likely a wrong CV match than a teleport.
+                        // The camera check is finished, so walking the full leg may still move us on.
+                        if (State == NavState.Approaching) approachFixDone = true;
                         Message = $"Camera says {Graph.Label(id)}, which is not near the route. Ignored.";
                         Emit($"fix rejected {id}");
                     }
