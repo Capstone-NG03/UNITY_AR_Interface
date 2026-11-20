@@ -1,0 +1,34 @@
+{
+  "building": "ENG",
+  "floor": "1",
+  "_README": "DRAFT. Node IDs match the CV library (cv-server/places.json). Connections, distances and bearings are placeholders until measured on site: set measured=true on each edge once distance_m (pace or laser) and bearing_deg (magnetic heading of the walking direction, read from the app's compass with the phone held upright) are filled in. The reverse direction of each edge is generated automatically (bearing + 180).",
+  "nodes": [
+    { "id": "ENG1_ENTRANCE_DOORS", "label": "Entrance doors" },
+    { "id": "ENG1_CORRIDOR_TO_ENTRANCE", "label": "Corridor to entrance" },
+    { "id": "ENG1_MAIN_LOBBY", "label": "Main lobby" },
+    { "id": "ENG1_CORRIDOR_TO_LOBBY", "label": "Corridor to lobby" },
+    { "id": "ENG1_ELEVATORS_C", "label": "Elevators C" },
+    { "id": "ENG1_STAIRS", "label": "Stairs" },
+    { "id": "ENG1_NORMAN_ESCH", "label": "Norman Esch" },
+    { "id": "ENG1_SIGN_JUNCTION", "label": "Sign junction" },
+    { "id": "ENG1_RM101_102_DOORS", "label": "Rooms 101-102" },
+    { "id": "ENG1_RM103_LECTURE", "label": "Room 103 lecture hall" },
+    { "id": "ENG1_WINDOW_CORRIDOR", "label": "Window corridor" },
+    { "id": "ENG1_RM140_WASHROOMS", "label": "Room 140 washrooms" },
+    { "id": "ENG1_WINDOW_STREET", "label": "Street windows" }
+  ],
+  "edges": [
+    { "from": "ENG1_ENTRANCE_DOORS", "to": "ENG1_CORRIDOR_TO_ENTRANCE", "distance_m": 8, "bearing_deg": 0, "instruction": "Walk in through the entrance corridor", "reverse_instruction": "Walk to the entrance doors", "measured": false },
+    { "from": "ENG1_CORRIDOR_TO_ENTRANCE", "to": "ENG1_MAIN_LOBBY", "distance_m": 12, "bearing_deg": 0, "instruction": "Continue into the main lobby", "measured": false },
+    { "from": "ENG1_MAIN_LOBBY", "to": "ENG1_CORRIDOR_TO_LOBBY", "distance_m": 10, "bearing_deg": 90, "instruction": "Walk down the corridor off the lobby", "reverse_instruction": "Walk back to the main lobby", "measured": false },
+    { "from": "ENG1_MAIN_LOBBY", "to": "ENG1_ELEVATORS_C", "distance_m": 8, "bearing_deg": 270, "instruction": "Walk to elevators C", "measured": false },
+    { "from": "ENG1_MAIN_LOBBY", "to": "ENG1_STAIRS", "distance_m": 6, "bearing_deg": 0, "instruction": "Walk to the stairs", "measured": false },
+    { "from": "ENG1_MAIN_LOBBY", "to": "ENG1_NORMAN_ESCH", "distance_m": 15, "bearing_deg": 315, "instruction": "Walk to Norman Esch", "measured": false },
+    { "from": "ENG1_CORRIDOR_TO_LOBBY", "to": "ENG1_SIGN_JUNCTION", "distance_m": 10, "bearing_deg": 90, "instruction": "Continue to the junction with the sign", "measured": false },
+    { "from": "ENG1_SIGN_JUNCTION", "to": "ENG1_RM101_102_DOORS", "distance_m": 8, "bearing_deg": 180, "instruction": "Walk to the doors of rooms 101-102", "measured": false },
+    { "from": "ENG1_RM101_102_DOORS", "to": "ENG1_RM103_LECTURE", "distance_m": 6, "bearing_deg": 180, "instruction": "Continue to the room 103 lecture hall", "measured": false },
+    { "from": "ENG1_SIGN_JUNCTION", "to": "ENG1_WINDOW_CORRIDOR", "distance_m": 12, "bearing_deg": 90, "instruction": "Walk along the window corridor", "measured": false },
+    { "from": "ENG1_WINDOW_CORRIDOR", "to": "ENG1_RM140_WASHROOMS", "distance_m": 10, "bearing_deg": 90, "instruction": "Continue to the room 140 washrooms", "measured": false },
+    { "from": "ENG1_WINDOW_CORRIDOR", "to": "ENG1_WINDOW_STREET", "distance_m": 8, "bearing_deg": 0, "instruction": "Walk to the street windows", "measured": false }
+  ]
+}

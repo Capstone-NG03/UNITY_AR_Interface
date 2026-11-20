@@ -8,7 +8,16 @@ A Unity version of the web prototype (Waypoint), in two parts. Part 1 runs in th
 | `NavArrow.cs` | Builds the green 3D arrow and arrival disc from primitives, and turns the arrow for each maneuver. |
 | `RouteHud.cs` | On-screen panel: status at the top, current step and buttons at the bottom. |
 | `EditorRouteDemo.cs` | Part 1: builds a floor, marker, X/Y/Z axes and the arrow, with an orbit camera. |
-| `ARRouteDemo.cs` | Part 2: tap the real floor to place the arrow on an AR anchor. |
+| `ARRouteDemo.cs` | Part 2: AR navigation. It now runs the live route (camera fix from the CV server, compass, AR tracking) instead of the tap-to-place demo. See the repository's top-level README and the folders below. |
+
+New in the merge (see the top-level `README.md` and `PROVENANCE.md`):
+
+| Folder | What it does |
+|---|---|
+| `Navigation/` | `RouteGraph` (places, distances, bearings from `Resources/eng1_graph.json`, shortest route) and `NavigationController` (fix, compass alignment, arrow on an anchor, distance walked). It feeds `RouteController` with the live route and uses `NavArrow` for the arrow. |
+| `Localization/` | `CvLocalizationClient` and the frame sources (AR camera, or saved test photos in the Editor). |
+| `Sensors/` | `MotionSensorProvider` from IndoorNavSensorTest, plus a tilt-compensated compass heading. |
+| `Logging/`, `UI/` | `SessionLogger` (merged CSV) and `NavigationHUD` (buttons and status over the camera). `RouteHud` is still used by the Editor demo; its Previous/Next buttons don't fit live navigation. |
 
 ## Part 1: Editor demo (no phone)
 

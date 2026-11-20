@@ -1,13 +1,21 @@
-// AR version of the route demo: tap the floor to place a route anchor, and the NavArrow sits on it.
-// This replaces the web prototype's printed Hiro marker: the anchor's forward direction is the
-// direction the camera faced when you tapped, and the arrow turns relative to it for each step.
+// AR navigation demo. This used to be "tap the floor to place the arrow, then press Next step".
+// It now runs the real pieces, so the existing ARRouteDemo scene needs no changes:
+//   - CvLocalizationClient   asks the CV server (cv-server/) which place the camera sees
+//   - MotionSensorProvider   gives a tilt-compensated compass heading to line the AR world up with north
+//   - NavigationController   shortest route over Resources/eng1_graph.json, NavArrow on an ARAnchor,
+//                            distance walked from AR tracking, and a fresh camera fix near each place
+//   - NavigationHUD          buttons and status over the camera view
+//   - SessionLogger          one CSV of AR pose, sensors, CV results and navigation events
+// The old six-step DemoRoute is still used by EditorRouteDemo.
 //
-// Setup: add this component to the XR Origin, which also needs ARPlaneManager and ARRaycastManager.
-using System.Collections.Generic;
+// Setup (as before): this component sits on the XR Origin, which also needs ARPlaneManager and
+// ARRaycastManager. The ARAnchorManager that anchors need is added here if the scene lacks one.
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.XR.ARFoundation;
-using UnityEngine.XR.ARSubsystems;
+using Waypoint.Localization;
+using Waypoint.Logging;
+using Waypoint.Navigation;
+using Waypoint.UI;
 
 namespace Waypoint
 {
@@ -15,56 +23,29 @@ namespace Waypoint
     {
         [SerializeField] ARRaycastManager raycastManager;
         [SerializeField] Camera arCamera;
+        [Tooltip("Write nav_<time>.csv to the app's data folder.")]
+        [SerializeField] bool logSession = true;
 
-        static readonly List<ARRaycastHit> Hits = new();
-        RouteController route;
-        NavArrow arrow;
-        GameObject routeAnchor;
+        public NavigationController Navigation { get; private set; }
 
         void Awake()
         {
             if (!raycastManager) raycastManager = GetComponent<ARRaycastManager>();
             if (!arCamera) arCamera = Camera.main;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            route = new RouteController(DemoRoute.Create());
-            route.StepChanged += step => { if (arrow) arrow.Show(step.maneuver); };
-        }
 
-        void Update()
-        {
-            route.Tick(Time.deltaTime);
+            // Anchors only work with an ARAnchorManager in the scene.
+            if (!GetComponent<ARAnchorManager>()) gameObject.AddComponent<ARAnchorManager>();
 
-            Vector2 pos;
-            var touch = Touchscreen.current?.primaryTouch;
-            if (touch != null && touch.press.wasPressedThisFrame) pos = touch.position.ReadValue();
-            else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) pos = Mouse.current.position.ReadValue(); // XR Simulation
-            else return;
-            if (pos.y < RouteHud.BottomPanelHeight) return;   // tap was on the step panel (input y is measured from the bottom)
-
-            if (!raycastManager.Raycast(pos, Hits, TrackableType.PlaneWithinPolygon)) return;
-            foreach (var hit in Hits)
-                if (hit.trackable is ARPlane plane && plane.alignment == PlaneAlignment.HorizontalUp) { Place(hit.pose); return; }
-        }
-
-        void Place(Pose floorPose)
-        {
-            if (routeAnchor) Destroy(routeAnchor);
-            // "Straight ahead" is the camera's forward direction, flattened onto the floor.
-            Vector3 forward = Vector3.ProjectOnPlane(arCamera.transform.forward, Vector3.up);
-            if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
-            routeAnchor = new GameObject("Route anchor");
-            routeAnchor.transform.SetPositionAndRotation(floorPose.position, Quaternion.LookRotation(forward.normalized, Vector3.up));
-            routeAnchor.AddComponent<ARAnchor>();   // keeps it fixed to this spot in the room
-            arrow = NavArrow.Create(routeAnchor.transform);
-            arrow.Show(route.Current.maneuver);
-        }
-
-        void OnGUI()
-        {
-            string status = ARSession.state == ARSessionState.SessionTracking
-                ? (routeAnchor ? "Tracking · arrow anchored" : "Tracking · tap the floor to place the arrow")
-                : $"{ARSession.state} · {ARSession.notTrackingReason}";
-            RouteHud.Draw(route, status, showPlay: false);
+            // Order matters: each component finds the ones before it in its own Awake.
+            var go = new GameObject("NavigationSystem");
+            go.AddComponent<MotionSensorProvider>();
+            go.AddComponent<ArCameraFrameSource>();
+            go.AddComponent<FileFrameSource>();      // used instead of the camera in the Editor
+            go.AddComponent<CvLocalizationClient>();
+            Navigation = go.AddComponent<NavigationController>();
+            if (logSession) go.AddComponent<SessionLogger>();
+            go.AddComponent<NavigationHUD>();
         }
     }
 }

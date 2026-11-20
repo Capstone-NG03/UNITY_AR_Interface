@@ -1,0 +1,18 @@
+{
+  "_comment": "Place IDs in library.pkl (folder names under ComputerVisionNG03 data/reference). Unity's RouteGraphTests checks eng1_graph.json against this list. Update it whenever library.pkl is rebuilt with new places; GET /ping returns the same list.",
+  "places": [
+    "ENG1_CORRIDOR_TO_ENTRANCE",
+    "ENG1_CORRIDOR_TO_LOBBY",
+    "ENG1_ELEVATORS_C",
+    "ENG1_ENTRANCE_DOORS",
+    "ENG1_MAIN_LOBBY",
+    "ENG1_NORMAN_ESCH",
+    "ENG1_RM101_102_DOORS",
+    "ENG1_RM103_LECTURE",
+    "ENG1_RM140_WASHROOMS",
+    "ENG1_SIGN_JUNCTION",
+    "ENG1_STAIRS",
+    "ENG1_WINDOW_CORRIDOR",
+    "ENG1_WINDOW_STREET"
+  ]
+}
