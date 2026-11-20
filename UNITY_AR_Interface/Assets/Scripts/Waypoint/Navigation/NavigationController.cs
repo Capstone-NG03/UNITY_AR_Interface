@@ -446,15 +446,24 @@ namespace Waypoint.Navigation
             flatPosition.y = FloorHeight(flatPosition);
             arrow = new GameObject("Route anchor");
             arrow.transform.SetPositionAndRotation(flatPosition, Quaternion.LookRotation(dir, Vector3.up));
-            if (haveAnchorManager && ARSession.state == ARSessionState.SessionTracking)
-                arrowAnchor = arrow.AddComponent<ARAnchor>();   // keeps it fixed as tracking refines
+            // The anchor keeps the arrow fixed as tracking refines. It is skipped in the Editor: XR Simulation's
+            // anchor provider throws an assertion inside AR Foundation when anchors are replaced, and the
+            // simulated world does not drift anyway.
+            if (haveAnchorManager && !Application.isEditor && ARSession.state == ARSessionState.SessionTracking)
+                arrowAnchor = arrow.AddComponent<ARAnchor>();
             navArrow = NavArrow.Create(arrow.transform, arrowLengthM);
             navArrow.Show(maneuver);
         }
 
         void RemoveArrow()
         {
-            if (arrow) Destroy(arrow);
+            if (arrow)
+            {
+                // Destroy only takes effect at the end of the frame. Deactivating first runs ARAnchor.OnDisable
+                // now, so the old anchor is unregistered before a new one is created in the same frame.
+                arrow.SetActive(false);
+                Destroy(arrow);
+            }
             arrow = null;
             navArrow = null;
             arrowAnchor = null;
