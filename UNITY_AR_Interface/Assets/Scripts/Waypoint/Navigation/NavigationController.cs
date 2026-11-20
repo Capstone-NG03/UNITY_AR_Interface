@@ -104,8 +104,11 @@ namespace Waypoint.Navigation
 
         void Update()
         {
+            // None / Unsupported mean there is no AR session to lose (desktop play mode without XR,
+            // or a scene whose session has not started), so they must not block navigation.
             bool tracking = ARSession.state == ARSessionState.SessionTracking
-                         || ARSession.state == ARSessionState.Unsupported;   // desktop play mode without XR
+                         || ARSession.state == ARSessionState.Unsupported
+                         || ARSession.state == ARSessionState.None;
 
             if (!tracking && (State == NavState.Navigating || State == NavState.Approaching))
             {
@@ -155,7 +158,8 @@ namespace Waypoint.Navigation
         public void ConfirmNextNode()
         {
             var leg = CurrentLeg;
-            if (leg != null && (State == NavState.Navigating || State == NavState.Approaching))
+            // Works in every route state, including TrackingLost: it is the manual override.
+            if (leg != null && State != NavState.Arrived && State != NavState.Unlocalized && State != NavState.Localized)
                 ArriveAtNode(leg.To, "manual", recalibrate: true);
         }
 
