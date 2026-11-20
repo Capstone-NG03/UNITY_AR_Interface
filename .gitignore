@@ -1,0 +1,5 @@
+# CV server runtime files
+cv-server/server_log.csv
+__pycache__/
+*.pyc
+.venv/
